@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Database Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: #48bb78;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+
+        select, input[type="text"], input[type="number"], input[type="password"], textarea {
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 14px;
+            width: 100%;
+            transition: border-color 0.3s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            background: #f7fafc;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #edf2f7;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #fc8181;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            font-size: 14px;
+            font-weight: bold;
+            color: #718096;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .query-list {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .query-item {
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .query-item:hover {
+            background: #edf2f7;
+            border-color: #667eea;
+        }
+
+        .query-item small {
+            display: block;
+            color: #718096;
+            margin-top: 5px;
+        }
+
+        h3 {
+            color: #2d3748;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .action-cell {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .restricted {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Library Database Manager</h1>
+            <div class="user-info">
+                <span id="userRole">Роль: Пользователь</span> |
+                <span id="tableName">Таблица: book</span> |
+                <button class="btn btn-sm btn-primary" onclick="showPasswordPrompt(() => {})" style="margin-left: 10px; padding: 6px 12px;">🔐 Вход</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="alert alert-success" id="successAlert"></div>
+            <div class="alert alert-error" id="errorAlert"></div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('data')">Данные</button>
+                <button class="tab" onclick="switchTab('queries')">Запросы</button>
+                <button class="tab" onclick="switchTab('admin')">Администрирование</button>
+            </div>
+
+            <div id="dataTab" class="tab-content active">
+                <div class="controls">
+                    <select id="tableSelect" onchange="loadTableData()">
+                    </select>
+                    <button class="btn btn-success" onclick="showAddModal()">➕ Добавить</button>
+                    <button class="btn btn-primary" onclick="exportCurrentTable()">📊 Экспорт CSV</button>
+                    <button class="btn btn-warning" onclick="loadTableData()">🔄 Обновить</button>
+                </div>
+
+                <div class="table-container">
+                    <table id="dataTable">
+                        <thead id="tableHead"></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="queriesTab" class="tab-content">
+                <div class="controls">
+                    <button class="btn btn-success" onclick="showCustomQueryModal()">✏️ Свой запрос</button>
+                    <button class="btn btn-primary" onclick="exportQueryResult()">📊 Экспорт CSV</button>
+                </div>
+
+                <h3>Стандартные запросы</h3>
+                <div class="query-list" id="queryList"></div>
+
+                <h3>Сохраненные запросы</h3>
+                <div class="query-list" id="savedQueryList"></div>
+
+                <div class="table-container" style="margin-top: 20px;">
+                    <table id="queryResultTable">
+                        <thead id="queryResultHead"></thead>
+                        <tbody id="queryResultBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="adminTab" class="tab-content">
+                <div class="controls">
+                    <button class="btn btn-success" onclick="showCreateTableModal()">➕ Создать таблицу</button>
+                    <button class="btn btn-danger" onclick="showDropTableModal()">🗑️ Удалить таблицу</button>
+                    <button class="btn btn-primary" onclick="showAddColumnModal()">📊 Добавить колонку</button>
+                    <button class="btn btn-warning" onclick="showDropColumnModal()">❌ Удалить колонку</button>
+                </div>
+                <div class="controls" style="margin-top: 15px;">
+                    <button class="btn btn-success" onclick="showBackupModal()">💾 Создать бэкап</button>
+                    <button class="btn btn-warning" onclick="showRestoreModal()">📥 Восстановить бэкап</button>
+                    <button class="btn btn-danger" onclick="logout()">🚪 Выход</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Добавить запись</div>
+            <div id="addForm"></div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="addRow()">Добавить</button>
+                <button class="btn btn-danger" onclick="closeModal('addModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Редактировать запись</div>
+            <div id="editForm"></div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="updateRow()">Сохранить</button>
+                <button class="btn btn-danger" onclick="closeModal('editModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="customQueryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Выполнить SQL запрос</div>
+            <div class="form-group">
+                <label>SQL запрос:</label>
+                <textarea id="customQueryInput" rows="5" placeholder="SELECT * FROM book WHERE year > 2000"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-success" onclick="openSaveQueryModal()">💾 Сохранить как...</button>
+                <button class="btn btn-primary" onclick="executeCustomQuery()">Выполнить</button>
+                <button class="btn btn-danger" onclick="closeModal('customQueryModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="saveQueryModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Сохранить запрос</div>
+            <div class="form-group">
+                <label>Название:</label>
+                <input type="text" id="saveQueryName" placeholder="Мой запрос">
+            </div>
+            <div class="form-group">
+                <label>Описание (необязательно):</label>
+                <textarea id="saveQueryDescription" rows="3" placeholder="Описание того, что делает этот запрос"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-success" onclick="submitSaveQuery()">Сохранить</button>
+                <button class="btn btn-danger" onclick="closeModal('saveQueryModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="createTableModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Создать таблицу</div>
+            <div class="form-group">
+                <label>Название таблицы:</label>
+                <input type="text" id="newTableName" placeholder="my_table">
+            </div>
+            <div class="form-group">
+                <label>Колонки (SQL):</label>
+                <textarea id="newTableColumns" rows="5" placeholder="id SERIAL PRIMARY KEY, name TEXT NOT NULL"></textarea>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="createTable()">Создать</button>
+                <button class="btn btn-danger" onclick="closeModal('createTableModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dropTableModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Удалить таблицу</div>
+            <div class="form-group">
+                <label>Таблица:</label>
+                <select id="dropTableName"></select>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-danger" onclick="dropTable()">Удалить</button>
+                <button class="btn btn-primary" onclick="closeModal('dropTableModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="addColumnModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Добавить колонку</div>
+            <div class="form-group">
+                <label>Таблица:</label>
+                <select id="addColumnTable"></select>
+            </div>
+            <div class="form-group">
+                <label>Название колонки:</label>
+                <input type="text" id="addColumnName" placeholder="column_name">
+            </div>
+            <div class="form-group">
+                <label>Тип данных:</label>
+                <input type="text" id="addColumnType" placeholder="TEXT NOT NULL">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="addColumn()">Добавить</button>
+                <button class="btn btn-danger" onclick="closeModal('addColumnModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="dropColumnModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Удалить колонку</div>
+            <div class="form-group">
+                <label>Таблица:</label>
+                <select id="dropColumnTable" onchange="loadColumnsForDrop()"></select>
+            </div>
+            <div class="form-group">
+                <label>Колонка:</label>
+                <select id="dropColumnName"></select>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-danger" onclick="dropColumn()">Удалить</button>
+                <button class="btn btn-primary" onclick="closeModal('dropColumnModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="backupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Создать бэкап</div>
+            <div class="form-group">
+                <label>Имя файла:</label>
+                <input type="text" id="backupFilename" value="backup.sql">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-success" onclick="createBackup()">Создать</button>
+                <button class="btn btn-danger" onclick="closeModal('backupModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="restoreModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Восстановить бэкап</div>
+            <div class="form-group">
+                <label>Имя файла:</label>
+                <input type="text" id="restoreFilename" value="backup.sql">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-warning" onclick="restoreBackup()">Восстановить</button>
+                <button class="btn btn-danger" onclick="closeModal('restoreModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Требуется пароль суперпользователя</div>
+            <div class="form-group">
+                <label>Пароль:</label>
+                <input type="password" id="superPassword" placeholder="Введите пароль">
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" onclick="verifyPassword()">Войти</button>
+                <button class="btn btn-danger" onclick="closeModal('passwordModal')">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'user';
+        let currentTable = 'book';
+        let currentColumns = [];
+        let lookupTables = ['publisher', 'category'];
+        let lastQueryResult = null;
+
+        function init() {
+            loadTables();
+            loadDefaultQueries();
+            loadSavedQueries();
+        }
+
+        async function loadTables() {
+            try {
+                const response = await fetch('/api/tables');
+                const data = await response.json();
+
+                const selects = [
+                    document.getElementById('dropTableName'),
+                    document.getElementById('addColumnTable'),
+                    document.getElementById('dropColumnTable'),
+                    document.getElementById('tableSelect')
+                ];
+
+                selects.forEach(select => {
+                    if (select) select.innerHTML = '';
+                });
+
+                if (data.tables) {
+                    selects.forEach(select => {
+                        if (select) {
+                            data.tables.forEach(table => {
+                                const option = document.createElement('option');
+                                option.value = table;
+                                option.textContent = table;
+                                select.appendChild(option);
+                            });
+                        }
+                    });
+
+                    if (data.tables.length > 0) {
+                         const tableSelect = document.getElementById('tableSelect');
+                         if (tableSelect.options.length > 0) {
+                             tableSelect.value = data.tables[0];
+                             loadTableData();
+                         }
+                    }
+                }
+            } catch (error) {
+                showError('Ошибка загрузки таблиц: ' + error.message);
+            }
+        }
+
+        async function loadTableData() {
+            const tableSelect = document.getElementById('tableSelect');
+            if (!tableSelect.value) return;
+
+            const tableName = tableSelect.value;
+            currentTable = tableName;
+            document.getElementById('tableName').textContent = 'Таблица: ' + tableName;
+
+            try {
+                const response = await fetch(`/api/${tableName}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                displayTable(data);
+            } catch (error) {
+                showError('Ошибка загрузки данных: ' + error.message);
+            }
+        }
+
+        function displayTable(data) {
+            const thead = document.getElementById('tableHead');
+            const tbody = document.getElementById('tableBody');
+
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (!data.columns || data.columns.length === 0) {
+                tbody.innerHTML = '<tr><td>Нет данных</td></tr>';
+                return;
+            }
+
+            currentColumns = data.columns;
+
+            const headerRow = document.createElement('tr');
+            data.columns.forEach(col => {
+                const th = document.createElement('th');
+                th.textContent = col;
+                headerRow.appendChild(th);
+            });
+
+            const actionTh = document.createElement('th');
+            actionTh.textContent = 'Действия';
+            actionTh.style.width = '200px';
+            headerRow.appendChild(actionTh);
+            thead.appendChild(headerRow);
+
+            if (data.data && data.data.length > 0) {
+                data.data.forEach(row => {
+                    const tr = document.createElement('tr');
+
+                    row.forEach(cell => {
+                        const td = document.createElement('td');
+                        td.textContent = cell || '';
+                        tr.appendChild(td);
+                    });
+
+                    const actionTd = document.createElement('td');
+                    actionTd.className = 'action-cell';
+
+                    const isLookup = lookupTables.includes(currentTable);
+                    const canEdit = !isLookup || currentRole === 'superuser';
+
+                    const editBtn = document.createElement('button');
+                    editBtn.className = 'btn btn-sm btn-primary' + (!canEdit ? ' restricted' : '');
+                    editBtn.textContent = '✏️ Изменить';
+                    editBtn.onclick = () => canEdit && showEditModal(row);
+                    if (!canEdit) editBtn.disabled = true;
+
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn btn-sm btn-danger' + (!canEdit ? ' restricted' : '');
+                    deleteBtn.textContent = '🗑️ Удалить';
+                    deleteBtn.onclick = () => canEdit && deleteRow(row);
+                    if (!canEdit) deleteBtn.disabled = true;
+
+                    actionTd.appendChild(editBtn);
+                    actionTd.appendChild(deleteBtn);
+                    tr.appendChild(actionTd);
+
+                    tbody.appendChild(tr);
+                });
+            } else {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="${data.columns.length + 1}">Нет данных</td>`;
+                tbody.appendChild(tr);
+            }
+        }
+
+        async function showAddModal() {
+            const isLookup = lookupTables.includes(currentTable);
+            if (isLookup && currentRole !== 'superuser') {
+                showError('Только суперпользователь может добавлять записи в справочники');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/${currentTable}/columns`);
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                const form = document.getElementById('addForm');
+                form.innerHTML = '';
+
+                data.columns.forEach(col => {
+                    if (col.isIdentity || (col.isPrimary && col.isIdentity)) {
+                        return;
+                    }
+
+                    const group = document.createElement('div');
+                    group.className = 'form-group';
+
+                    const label = document.createElement('label');
+                    label.textContent = `${col.name} (${col.type})${col.nullable ? '' : ' *'}`;
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.id = `add_${col.name}`;
+                    input.placeholder = col.nullable ? 'NULL' : 'Обязательное поле';
+
+                    group.appendChild(label);
+                    group.appendChild(input);
+                    form.appendChild(group);
+                });
+
+                document.getElementById('addModal').classList.add('active');
+            } catch (error) {
+                showError('Ошибка загрузки структуры таблицы: ' + error.message);
+            }
+        }
+
+        async function addRow() {
+            const isLookup = lookupTables.includes(currentTable);
+            if (isLookup && currentRole !== 'superuser') {
+                showError('Только суперпользователь может добавлять записи в справочники');
+                return;
+            }
+
+            const data = {};
+            const inputs = document.querySelectorAll('#addForm input');
+
+            inputs.forEach(input => {
+                const fieldName = input.id.replace('add_', '');
+                const value = input.value.trim();
+                if (value) {
+                    data[fieldName] = value;
+                }
+            });
+
+            try {
+                const response = await fetch(`/api/${currentTable}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Запись добавлена успешно');
+                    closeModal('addModal');
+                    loadTableData();
+                }
+            } catch (error) {
+                showError('Ошибка добавления записи: ' + error.message);
+            }
+        }
+
+        async function showEditModal(rowData) {
+            const isLookup = lookupTables.includes(currentTable);
+            if (isLookup && currentRole !== 'superuser') {
+                showError('Только суперпользователь может редактировать справочники');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/${currentTable}/columns`);
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                const form = document.getElementById('editForm');
+                form.innerHTML = '';
+
+                data.columns.forEach((col, index) => {
+                    const group = document.createElement('div');
+                    group.className = 'form-group';
+
+                    const label = document.createElement('label');
+                    label.textContent = `${col.name} (${col.type})`;
+
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.id = `edit_${col.name}`;
+                    input.value = rowData[index] !== null ? rowData[index] : '';
+
+                    if (col.isIdentity || col.isPrimary) {
+                        input.readOnly = true;
+                        input.style.background = '#f0f0f0';
+                    }
+
+                    group.appendChild(label);
+                    group.appendChild(input);
+                    form.appendChild(group);
+                });
+
+                document.getElementById('editModal').classList.add('active');
+            } catch (error) {
+                showError('Ошибка загрузки структуры таблицы: ' + error.message);
+            }
+        }
+
+        async function updateRow() {
+            const isLookup = lookupTables.includes(currentTable);
+            if (isLookup && currentRole !== 'superuser') {
+                showError('Только суперпользователь может редактировать справочники');
+                return;
+            }
+
+            const data = {};
+            const inputs = document.querySelectorAll('#editForm input');
+
+            inputs.forEach(input => {
+                const fieldName = input.id.replace('edit_', '');
+                const value = input.value.trim();
+                data[fieldName] = value || null;
+            });
+
+            try {
+                const response = await fetch(`/api/${currentTable}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Запись обновлена успешно');
+                    closeModal('editModal');
+                    loadTableData();
+                }
+            } catch (error) {
+                showError('Ошибка обновления записи: ' + error.message);
+            }
+        }
+
+        async function deleteRow(rowData) {
+            const isLookup = lookupTables.includes(currentTable);
+            if (isLookup && currentRole !== 'superuser') {
+                showError('Только суперпользователь может удалять записи из справочников');
+                return;
+            }
+
+            if (!confirm('Вы уверены, что хотите удалить эту запись?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/${currentTable}/columns`);
+                const colData = await response.json();
+
+                if (colData.error) {
+                    showError(colData.error);
+                    return;
+                }
+
+                const data = {};
+                colData.columns.forEach((col, index) => {
+                    if (col.isPrimary) {
+                        data[col.name] = rowData[index];
+                    }
+                });
+
+                const deleteResponse = await fetch(`/api/${currentTable}`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await deleteResponse.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Запись удалена успешно');
+                    loadTableData();
+                }
+            } catch (error) {
+                showError('Ошибка удаления записи: ' + error.message);
+            }
+        }
+
+        async function loadDefaultQueries() {
+            try {
+                const response = await fetch('/api/queries');
+                const data = await response.json();
+
+                const queryList = document.getElementById('queryList');
+                queryList.innerHTML = '';
+
+                if (data.queries && data.queries.length > 0) {
+                    data.queries.forEach(query => {
+                        const div = document.createElement('div');
+                        div.className = 'query-item';
+                        div.innerHTML = `<strong>${query.name}</strong>`;
+                        div.onclick = () => executeDefaultQuery(query.name);
+                        queryList.appendChild(div);
+                    });
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки запросов:', error);
+            }
+        }
+
+        async function loadSavedQueries() {
+            try {
+                const response = await fetch('/api/queries/saved');
+                const data = await response.json();
+
+                const savedQueryList = document.getElementById('savedQueryList');
+                savedQueryList.innerHTML = '';
+
+                if (data.savedQueries && data.savedQueries.length > 0) {
+                    data.savedQueries.forEach(query => {
+                        const div = document.createElement('div');
+                        div.className = 'query-item';
+                        div.innerHTML = `<strong>${query.name}</strong><small>${query.description || ''}</small>`;
+                        div.onclick = () => executeRawQuery(query.query);
+                        savedQueryList.appendChild(div);
+                    });
+                } else {
+                    savedQueryList.innerHTML = '<div style="color: #718096; padding: 10px;">Нет сохраненных запросов</div>';
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки сохраненных запросов:', error);
+            }
+        }
+
+        async function executeDefaultQuery(queryName) {
+            try {
+                const response = await fetch('/api/query/default', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ queryName: queryName })
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                displayQueryResult(data);
+                lastQueryResult = data;
+            } catch (error) {
+                showError('Ошибка выполнения запроса: ' + error.message);
+            }
+        }
+
+        async function executeRawQuery(querySql) {
+            try {
+                const response = await fetch('/api/query/execute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: querySql })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                displayQueryResult(data);
+                lastQueryResult = data;
+                showSuccess('Запрос выполнен успешно');
+            } catch (error) {
+                showError('Ошибка выполнения запроса: ' + error.message);
+            }
+        }
+
+        function showCustomQueryModal() {
+            document.getElementById('customQueryModal').classList.add('active');
+        }
+
+        function executeCustomQuery() {
+            const query = document.getElementById('customQueryInput').value.trim();
+            if (!query) {
+                showError('Введите SQL запрос');
+                return;
+            }
+            executeRawQuery(query);
+            closeModal('customQueryModal');
+        }
+
+        function openSaveQueryModal() {
+            const query = document.getElementById('customQueryInput').value.trim();
+            if (!query) {
+                showError('Сначала введите запрос');
+                return;
+            }
+            document.getElementById('saveQueryModal').classList.add('active');
+        }
+
+        async function submitSaveQuery() {
+            const name = document.getElementById('saveQueryName').value.trim();
+            const description = document.getElementById('saveQueryDescription').value.trim();
+            const query = document.getElementById('customQueryInput').value.trim();
+
+            if (!name || !query) {
+                showError('Укажите название и текст запроса');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/query/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: name,
+                        description: description,
+                        query: query
+                    })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Запрос сохранен успешно');
+                    closeModal('saveQueryModal');
+                    closeModal('customQueryModal');
+                    loadSavedQueries();
+                }
+            } catch (error) {
+                showError('Ошибка сохранения запроса: ' + error.message);
+            }
+        }
+
+        function displayQueryResult(data) {
+            const thead = document.getElementById('queryResultHead');
+            const tbody = document.getElementById('queryResultBody');
+
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (!data.columns || data.columns.length === 0) {
+                tbody.innerHTML = '<tr><td>Запрос выполнен успешно</td></tr>';
+                return;
+            }
+
+            const headerRow = document.createElement('tr');
+            data.columns.forEach(col => {
+                const th = document.createElement('th');
+                th.textContent = col;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+
+            if (data.data && data.data.length > 0) {
+                data.data.forEach(row => {
+                    const tr = document.createElement('tr');
+                    row.forEach(cell => {
+                        const td = document.createElement('td');
+                        td.textContent = cell !== null ? cell : 'NULL';
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+            } else {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="${data.columns.length}">Нет данных</td>`;
+                tbody.appendChild(tr);
+            }
+        }
+
+        async function exportCurrentTable() {
+            const tableName = document.getElementById('tableSelect').value;
+            const query = `SELECT * FROM ${tableName}`;
+
+            try {
+                const response = await fetch('/api/export', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query, format: 'csv' })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                } else if (data.success && data.data) {
+                    downloadCSV(data.data, `${tableName}.csv`);
+                    showSuccess('Экспорт выполнен успешно');
+                }
+            } catch (error) {
+                showError('Ошибка экспорта: ' + error.message);
+            }
+        }
+
+        async function exportQueryResult() {
+            if (!lastQueryResult) {
+                showError('Сначала выполните запрос');
+                return;
+            }
+
+            const csvContent = convertToCSV(lastQueryResult);
+            downloadCSV(csvContent, 'query_result.csv');
+            showSuccess('Экспорт выполнен успешно');
+        }
+
+        function convertToCSV(data) {
+            if (!data.columns || !data.data) return '';
+
+            let csv = data.columns.map(col => `"${col}"`).join(',') + '\n';
+
+            data.data.forEach(row => {
+                csv += row.map(cell => {
+                    if (cell === null) return '';
+                    const str = String(cell);
+                    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                        return `"${str.replace(/"/g, '""')}"`;
+                    }
+                    return str;
+                }).join(',') + '\n';
+            });
+
+            return csv;
+        }
+
+        function downloadCSV(content, filename) {
+            const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = filename;
+            link.click();
+        }
+
+        function showCreateTableModal() {
+            if (currentRole !== 'superuser') {
+                showPasswordPrompt(() => {
+                    document.getElementById('createTableModal').classList.add('active');
+                });
+                return;
+            }
+            document.getElementById('createTableModal').classList.add('active');
+        }
+
+        async function createTable() {
+            const tableName = document.getElementById('newTableName').value.trim();
+            const columns = document.getElementById('newTableColumns').value.trim();
+
+            if (!tableName || !columns) {
+                showError('Заполните все поля');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/table', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tableName: tableName, columns: columns })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Таблица создана успешно');
+                    closeModal('createTableModal');
+                    loadTables();
+                }
+            } catch (error) {
+                showError('Ошибка создания таблицы: ' + error.message);
+            }
+        }
+
+        function showDropTableModal() {
+            if (currentRole !== 'superuser') {
+                showPasswordPrompt(() => {
+                    document.getElementById('dropTableModal').classList.add('active');
+                });
+                return;
+            }
+            document.getElementById('dropTableModal').classList.add('active');
+        }
+
+        async function dropTable() {
+            const tableName = document.getElementById('dropTableName').value;
+
+            if (!tableName) {
+                showError('Выберите таблицу');
+                return;
+            }
+
+            if (!confirm(`Вы уверены, что хотите удалить таблицу ${tableName}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/table', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tableName: tableName })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Таблица удалена успешно');
+                    closeModal('dropTableModal');
+                    loadTables();
+                }
+            } catch (error) {
+                showError('Ошибка удаления таблицы: ' + error.message);
+            }
+        }
+
+        function showAddColumnModal() {
+            if (currentRole !== 'superuser') {
+                showPasswordPrompt(() => {
+                    document.getElementById('addColumnModal').classList.add('active');
+                });
+                return;
+            }
+            document.getElementById('addColumnModal').classList.add('active');
+        }
+
+        async function addColumn() {
+            const tableName = document.getElementById('addColumnTable').value;
+            const columnName = document.getElementById('addColumnName').value.trim();
+            const columnType = document.getElementById('addColumnType').value.trim();
+
+            if (!tableName || !columnName || !columnType) {
+                showError('Заполните все поля');
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/${tableName}/columns`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ columnName: columnName, columnType: columnType })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Колонка добавлена успешно');
+                    closeModal('addColumnModal');
+                }
+            } catch (error) {
+                showError('Ошибка добавления колонки: ' + error.message);
+            }
+        }
+
+        function showDropColumnModal() {
+            if (currentRole !== 'superuser') {
+                showPasswordPrompt(() => {
+                    loadColumnsForDrop();
+                    document.getElementById('dropColumnModal').classList.add('active');
+                });
+                return;
+            }
+            loadColumnsForDrop();
+            document.getElementById('dropColumnModal').classList.add('active');
+        }
+
+        async function loadColumnsForDrop() {
+            const tableName = document.getElementById('dropColumnTable').value;
+
+            if (!tableName) return;
+
+            try {
+                const response = await fetch(`/api/${tableName}/columns`);
+                const data = await response.json();
+
+                const select = document.getElementById('dropColumnName');
+                select.innerHTML = '';
+
+                if (data.columns) {
+                    data.columns.forEach(col => {
+                        const option = document.createElement('option');
+                        option.value = col.name;
+                        option.textContent = col.name;
+                        select.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                showError('Ошибка загрузки колонок: ' + error.message);
+            }
+        }
+
+        async function dropColumn() {
+            const tableName = document.getElementById('dropColumnTable').value;
+            const columnName = document.getElementById('dropColumnName').value;
+
+            if (!tableName || !columnName) {
+                showError('Выберите таблицу и колонку');
+                return;
+            }
+
+            if (!confirm(`Вы уверены, что хотите удалить колонку ${columnName}?`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/${tableName}/columns`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ columnName: columnName })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess('Колонка удалена успешно');
+                    closeModal('dropColumnModal');
+                }
+            } catch (error) {
+                showError('Ошибка удаления колонки: ' + error.message);
+            }
+        }
+
+        function showBackupModal() {
+            if (currentRole !== 'superuser') {
+                showPasswordPrompt(() => {
+                    document.getElementById('backupModal').classList.add('active');
+                });
+                return;
+            }
+            document.getElementById('backupModal').classList.add('active');
+        }
+
+        async function createBackup() {
+            const filepath = document.getElementById('backupFilename').value.trim();
+
+            if (!filepath) {
+                showError('Введите имя файла');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/backup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filepath: filepath })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess(result.message);
+                    closeModal('backupModal');
+                }
+            } catch (error) {
+                showError('Ошибка создания бэкапа: ' + error.message);
+            }
+        }
+
+        function showRestoreModal() {
+            if (currentRole !== 'superuser') {
+                showPasswordPrompt(() => {
+                    document.getElementById('restoreModal').classList.add('active');
+                });
+                return;
+            }
+            document.getElementById('restoreModal').classList.add('active');
+        }
+
+        async function restoreBackup() {
+            const filepath = document.getElementById('restoreFilename').value.trim();
+
+            if (!filepath) {
+                showError('Введите имя файла');
+                return;
+            }
+
+            if (!confirm('Вы уверены? Это заменит текущие данные!')) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/backup/restore', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filepath: filepath })
+                });
+
+                const result = await response.json();
+
+                if (result.error) {
+                    showError(result.error);
+                } else {
+                    showSuccess(result.message);
+                    closeModal('restoreModal');
+                    loadTableData();
+                }
+            } catch (error) {
+                showError('Ошибка восстановления: ' + error.message);
+            }
+        }
+
+        function showPasswordPrompt(callback) {
+            document.getElementById('passwordModal').classList.add('active');
+            window.pendingCallback = callback;
+        }
+
+        async function verifyPassword() {
+            const password = document.getElementById('superPassword').value;
+
+            try {
+                const response = await fetch('/api/auth/verify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const result = await response.json();
+
+                if (result.success && result.role === 'superuser') {
+                    currentRole = 'superuser';
+                    document.getElementById('userRole').textContent = 'Роль: Суперпользователь';
+                    closeModal('passwordModal');
+                    showSuccess('Вход выполнен успешно');
+                    if (window.pendingCallback) {
+                        window.pendingCallback();
+                        window.pendingCallback = null;
+                    }
+                } else {
+                    showError('Неверный пароль');
+                }
+            } catch (error) {
+                showError('Ошибка проверки пароля: ' + error.message);
+            }
+        }
+
+        function logout() {
+            currentRole = 'user';
+            document.getElementById('userRole').textContent = 'Роль: Пользователь';
+            showSuccess('Вы вышли из режима суперпользователя');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+
+            if (tab === 'queries') {
+                loadDefaultQueries();
+                loadSavedQueries();
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            if (modalId === 'passwordModal') {
+                document.getElementById('superPassword').value = '';
+            }
+            if (modalId === 'saveQueryModal') {
+                document.getElementById('saveQueryName').value = '';
+                document.getElementById('saveQueryDescription').value = '';
+            }
+        }
+
+        function showSuccess(message) {
+            const alert = document.getElementById('successAlert');
+            alert.textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        function showError(message) {
+            const alert = document.getElementById('errorAlert');
+            alert.textContent = message;
+            alert.classList.add('show');
+            setTimeout(() => alert.classList.remove('show'), 5000);
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
